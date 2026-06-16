@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.StudentMapper">
+
+    <resultMap id="StudentResultMap" type="com.example.model.Student">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="student_id" property="studentId" />
+        <result column="age" property="age" />
+        <result column="score" property="score" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+    </resultMap>
+
+    <!-- Query all students -->
+    <select id="getAllStudents" resultMap="StudentResultMap">
+        SELECT id, name, student_id, age, score, created_at, updated_at
+        FROM student
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- Query student by ID -->
+    <select id="getStudentById" parameterType="int" resultMap="StudentResultMap">
+        SELECT id, name, student_id, age, score, created_at, updated_at
+        FROM student
+        WHERE id = #{id}
+    </select>
+
+    <!-- Query students by name -->
+    <select id="getStudentsByName" parameterType="string" resultMap="StudentResultMap">
+        SELECT id, name, student_id, age, score, created_at, updated_at
+        FROM student
+        WHERE name LIKE CONCAT('%', #{name}, '%')
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- Insert student -->
+    <insert id="addStudent" parameterType="com.example.model.Student" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student (name, student_id, age, score, created_at, updated_at)
+        VALUES (#{name}, #{studentId}, #{age}, #{score}, NOW(), NOW())
+    </insert>
+
+    <!-- Update student -->
+    <update id="updateStudent" parameterType="com.example.model.Student">
+        UPDATE student
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="score != null">score = #{score},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- Delete student -->
+    <delete id="deleteStudent" parameterType="int">
+        DELETE FROM student WHERE id = #{id}
+    </delete>
+
+    <!-- Count total students -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM student
+    </select>
+
+</mapper>
